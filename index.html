@@ -175,14 +175,30 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const PRODUCTS = [
-      { id: 1, cat: 'Газировки', emoji: '🥤', name: 'Melon Soda JP', desc: '350 мл, Япония', price: 290 },
-      { id: 2, cat: 'Газировки', emoji: '🍋', name: 'Sour Lemon Fizz', desc: '330 мл, кислый', price: 260 },
-      { id: 3, cat: 'Конфеты', emoji: ' sour', name: 'Toxic Waste Mix', desc: '48 г, суперкислые', price: 320 },
-      { id: 4, cat: 'Конфеты', emoji: '🍬', name: 'Ramune Drops', desc: '70 г, шипучие', price: 240 },
-      { id: 5, cat: 'Боксы', emoji: '📦', name: 'Trick Box S', desc: '5 позиций наугад', price: 1290 },
-      { id: 6, cat: 'Боксы', emoji: '🎁', name: 'Treat Box XL', desc: '10 позиций + 1 гадость', price: 2490 }
-    ];
+    constPRODUCTS = [
+  // Базовая линейка — 250 ₽
+  { id: 1, cat: 'Базовая', emoji: '⚡', name: 'Monster Energy Original', desc: '440 мл, классика', price: 250 },
+  { id: 2, cat: 'Базовая', emoji: '🤍', name: 'Monster Energy Ultra White', desc: '500 мл, без сахара', price: 250 },
+  { id: 3, cat: 'Базовая', emoji: '🌺', name: 'Monster Energy Pipeline Punch', desc: '500 мл, тропический микс', price: 250 },
+  { id: 4, cat: 'Базовая', emoji: '🌴', name: 'Monster Energy Ultra Paradise', desc: '500 мл, лайм и киви', price: 250 },
+  { id: 5, cat: 'Базовая', emoji: '🥭', name: 'Monster Energy Mango Loco', desc: '500 мл, манго', price: 250 },
+  { id: 6, cat: 'Базовая', emoji: '🖤', name: 'Monster Energy Zero Sugar', desc: '500 мл, без сахара', price: 250 },
+
+  // Средний сегмент — 350 ₽
+  { id: 7, cat: 'Средний сегмент', emoji: '🍓', name: 'Monster Energy Ultra Strawberry Dreams', desc: '500 мл, клубника, Европа', price: 350 },
+  { id: 8, cat: 'Средний сегмент', emoji: '🍏', name: 'Monster Energy Bad Apple', desc: '500 мл, яблоко, Европа', price: 350 },
+  { id: 9, cat: 'Средний сегмент', emoji: '🦋', name: 'Monster Energy Juiced Monarch', desc: '500 мл, персик-нектарин', price: 350 },
+  { id: 10, cat: 'Средний сегмент', emoji: '🍹', name: 'Monster Energy Rio Punch', desc: '500 мл, фруктовый пунш', price: 350 },
+  { id: 11, cat: 'Средний сегмент', emoji: '🍋', name: 'Monster Energy Aussie Lemonade', desc: '500 мл, лимонад', price: 350 },
+  { id: 12, cat: 'Средний сегмент', emoji: '🚀', name: 'Monster Energy Nitro Super Dry', desc: '500 мл, цитрус Nitro', price: 350 },
+  { id: 13, cat: 'Средний сегмент', emoji: '🍑', name: 'Monster Energy Nitro Cosmic Peach', desc: '500 мл, персик Nitro', price: 350 },
+  { id: 14, cat: 'Средний сегмент', emoji: '🧡', name: 'Monster Energy Juiced Khaotic', desc: '500 мл, микс соков', price: 350 },
+
+  // Премиум / Лимитки — 450–500 ₽
+  { id: 15, cat: 'Лимитки', emoji: '🏎️', name: 'Monster Energy Lando Norris Zero Sugar', desc: '500 мл, лимитка, без сахара', price: 450 },
+  { id: 16, cat: 'Лимитки', emoji: '🫐', name: 'Monster Energy Viking Berry', desc: '500 мл, ягодная лимитка', price: 450 },
+  { id: 17, cat: 'Лимитки', emoji: '🔵', name: 'Monster Energy Nitro Blue Flash', desc: '500 мл, редкий Nitro', price: 500 }
+];
     PRODUCTS[2].emoji = '🤢';
 
     const CATEGORIES = ['Все', 'Газировки', 'Конфеты', 'Боксы'];
