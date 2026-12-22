@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Сладость или Гадость</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f0e17;
+      --card: #1b1929;
+      --accent: #ff5e7e;
+      --accent-2: #ffb703;
+      --text: #fffffe;
+      --muted: #a7a9be;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      padding: 16px;
+      background: linear-gradient(135deg, #2b193d, #161626);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 20px; font-weight: 800; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .cats {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+    }
+    .cat {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .emoji { font-size: 36px; line-height: 1; }
+    .title { font-size: 14px; font-weight: 700; }
+    .desc { font-size: 12px; color: var(--muted); }
+    .price { font-size: 15px; font-weight: 800; color: var(--accent-2); }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .box {
+      margin: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #141320;
+      border-top: 1px solid var(--border);
+      padding: 8px 0;
+    }
+    .nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .nav button.active { color: var(--accent-2); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🍬 Сладость или Гадость</div>
+    <div class="sub">Редкие газировки, конфеты и боксы</div>
+  </header>
+
+  <section id="view-shop" class="view active">
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="view-games" class="view">
+    <div class="box">
+      <h3 style="margin-top:0">🎡 Колесо фортуны</h3>
+      <p style="color:var(--muted);font-size:14px">
+        Скоро здесь появится ежедневный спин за скидки, секретные конфеты и промокоды. Сначала запускаем витрину и первые заказы.
+      </p>
+    </div>
+  </section>
+
+  <section id="view-cart" class="view">
+    <div class="box">
+      <h3 style="margin-top:0">🛒 Корзина</h3>
+      <div id="cart-items"></div>
+      <div id="cart-total" style="margin-top:12px;font-weight:800;font-size:16px"></div>
+      <button class="btn" id="checkout-btn" style="margin-top:14px">Оформить заказ</button>
+    </div>
+  </section>
+
+  <nav class="nav">
+    <button class="active" data-view="shop">Каталог</button>
+    <button data-view="games">Игры</button>
+    <button data-view="cart" id="nav-cart">Корзина (0)</button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const PRODUCTS = [
+      { id: 1, cat: 'Газировки', emoji: '🥤', name: 'Melon Soda JP', desc: '350 мл, Япония', price: 290 },
+      { id: 2, cat: 'Газировки', emoji: '🍋', name: 'Sour Lemon Fizz', desc: '330 мл, кислый', price: 260 },
+      { id: 3, cat: 'Конфеты', emoji: ' sour', name: 'Toxic Waste Mix', desc: '48 г, суперкислые', price: 320 },
+      { id: 4, cat: 'Конфеты', emoji: '🍬', name: 'Ramune Drops', desc: '70 г, шипучие', price: 240 },
+      { id: 5, cat: 'Боксы', emoji: '📦', name: 'Trick Box S', desc: '5 позиций наугад', price: 1290 },
+      { id: 6, cat: 'Боксы', emoji: '🎁', name: 'Treat Box XL', desc: '10 позиций + 1 гадость', price: 2490 }
+    ];
+    PRODUCTS[2].emoji = '🤢';
+
+    const CATEGORIES = ['Все', 'Газировки', 'Конфеты', 'Боксы'];
+    let activeCat = 'Все';
+    const cart = {};
+
+    function renderCats() {
+      const el = document.getElementById('cats');
+      el.innerHTML = CATEGORIES.map(c =>
+        `<button class="cat ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    window.setCat = (c) => { activeCat = c; renderCats(); renderGrid(); };
+
+    window.addItem = (id) => {
+      cart[id] = (cart[id] || 0) + 1;
+      tg?.HapticFeedback?.impactOccurred('light');
+      renderGrid();
+      renderCart();
+    };
+
+    window.changeQty = (id, delta) => {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderGrid();
+      renderCart();
+    };
+
+    function renderGrid() {
+      const list = activeCat === 'Все' ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCat);
+      document.getElementById('grid').innerHTML = list.map(p => {
+        const qty = cart[p.id] || 0;
+        return `
+          <div class="card">
+            <div>
+              <div class="emoji">${p.emoji}</div>
+              <div class="title">${p.name}</div>
+              <div class="desc">${p.desc}</div>
+            </div>
+            <div>
+              <div class="price">${p.price} ₽</div>
+              ${qty === 0
+                ? `<button class="btn" style="margin-top:6px" onclick="addItem(${p.id})">В корзину</button>`
+                : `<div class="qty-row" style="margin-top:6px">
+                     <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
+                     <span>${qty}</span>
+                     <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+                   </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart);
+      const count = entries.reduce((s, [, q]) => s + q, 0);
+      document.getElementById('nav-cart').textContent = `Корзина (${count})`;
+
+      const wrap = document.getElementById('cart-items');
+      if (!entries.length) {
+        wrap.innerHTML = '<div style="color:var(--muted)">Пока пусто</div>';
+        document.getElementById('cart-total').textContent = '';
+        return;
+      }
+
+      let sum = 0;
+      wrap.innerHTML = entries.map(([id, q]) => {
+        const p = PRODUCTS.find(x => x.id === Number(id));
+        sum += p.price * q;
+        return `<div class="cart-item"><span>${p.name} × ${q}</span><b>${p.price * q} ₽</b></div>`;
+      }).join('');
+      document.getElementById('cart-total').textContent = `Итого: ${sum} ₽`;
+    }
+
+    document.querySelectorAll('.nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      const entries = Object.entries(cart);
+      if (!entries.length) return alert('Добавь товары в корзину');
+      const lines = entries.map(([id, q]) => {
+        const p = PRODUCTS.find(x => x.id === Number(id));
+        return `- ${p.name} x${q} (${p.price * q} ₽)`;
+      });
+      const text = `Заказ «Сладость или Гадость»:\n${lines.join('\n')}`;
+      if (tg?.sendData) {
+        tg.sendData(text);
+      } else {
+        navigator.clipboard?.writeText(text);
+        alert('Заказ скопирован в буфер обмена:\n\n' + text);
+      }
+    });
+
+    renderCats();
+    renderGrid();
+    renderCart();
+  </script>
+</body>
+</html>
