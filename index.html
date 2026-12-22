@@ -148,12 +148,23 @@
   </section>
 
   <section id="view-games" class="view">
-    <div class="box">
-      <h3 style="margin-top:0">🎡 Колесо фортуны</h3>
-      <p style="color:var(--muted);font-size:14px">
-        Скоро здесь появится ежедневный спин за скидки, секретные конфеты и промокоды. Сначала запускаем витрину и первые заказы.
-      </p>
+   <div class="box" style="text-align:center;">
+    <h3 style="margin-top:0;">🎡 Колесо фортуны</h3>
+    <p style="color:var(--muted);font-size:14px;margin:0 0 14px;">
+      1 попытка в сутки — забери бонус к заказу
+    </p>
+
+    <div style="position:relative;width:280px;height:280px;margin:0 auto;">
+      <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid #ffb703;z-index:2;"></div>
+      <canvas id="wheelCanvas" width="280" height="280"></canvas>
     </div>
+
+    <button id="spinBtn" style="margin-top:18px;padding:12px 28px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff5e7e,#ffb703);color:#fff;font-weight:700;font-size:15px;cursor:pointer;">
+      Крутить колесо
+    </button>
+
+    <div id="wheelResult" style="margin-top:14px;font-size:14px;font-weight:600;min-height:22px;color:#ffb703;"></div>
+  </div>
   </section>
 
   <section id="view-cart" class="view">
