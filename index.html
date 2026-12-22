@@ -167,6 +167,117 @@
   </div>
   </section>
 
+  <script>
+(function () {
+  const canvas = document.getElementById('wheelCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const spinBtn = document.getElementById('spinBtn');
+  const resultEl = document.getElementById('wheelResult');
+
+  const SECTORS = [
+    { label: 'Скидка 5%',    color: '#ff5e7e', text: 'Скидка 5% на весь заказ' },
+    { label: 'Стикер',       color: '#252136', text: 'Бесплатный стикер к заказу' },
+    { label: 'Скидка 10%',   color: '#ffb703', text: 'Скидка 10% от 2 банок' },
+    { label: 'Гадость 🍋',   color: '#1b1929', text: 'Выпала кислая гадость! Попробуй завтра' },
+    { label: 'Бонус 50 ₽',   color: '#6c5ce7', text: 'Скидка 50 ₽ на лимитку' },
+    { label: 'Почти!',       color: '#2d2942', text: 'Без приза в этот раз — заходи завтра' }
+  ];
+
+  const STORAGE_KEY = 'lucky_wheel_last_spin';
+  const arc = (2 * Math.PI) / SECTORS.length;
+  let currentAngle = 0;
+  let isSpinning = false;
+
+  function drawWheel(angle = 0) {
+    const r = canvas.width / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    SECTORS.forEach((s, i) => {
+      const start = angle + i * arc;
+      const end = start + arc;
+
+      ctx.beginPath();
+      ctx.moveTo(r, r);
+      ctx.arc(r, r, r - 4, start, end);
+      ctx.closePath();
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(r, r);
+      ctx.rotate(start + arc / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(s.label, r - 18, 5);
+      ctx.restore();
+    });
+  }
+
+  function checkTodaySpin() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return false;
+    try {
+      const data = JSON.parse(saved);
+      const today = new Date().toISOString().slice(0, 10);
+      if (data.date === today) {
+        spinBtn.disabled = true;
+        spinBtn.style.opacity = '0.5';
+        spinBtn.textContent = 'Уже крутили сегодня';
+        resultEl.textContent = `Твой результат: ${data.prize}`;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  spinBtn.addEventListener('click', () => {
+    if (isSpinning || checkTodaySpin()) return;
+    isSpinning = true;
+    spinBtn.disabled = true;
+    resultEl.textContent = '';
+
+    const winIndex = Math.floor(Math.random() * SECTORS.length);
+    const targetSectorCenter = winIndex * arc + arc / 2;
+    const targetAngle = -Math.PI / 2 - targetSectorCenter + 2 * Math.PI * 5;
+    const startAngle = currentAngle % (2 * Math.PI);
+    const totalDelta = targetAngle - startAngle;
+    const duration = 4000;
+    const startTime = performance.now();
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      currentAngle = startAngle + totalDelta * eased;
+      drawWheel(currentAngle);
+
+      if (t < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        isSpinning = false;
+        const prize = SECTORS[winIndex].text;
+        resultEl.textContent = `🎉 ${prize}`;
+        spinBtn.textContent = 'Уже крутили сегодня';
+        spinBtn.style.opacity = '0.5';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          date: new Date().toISOString().slice(0, 10),
+          prize
+        }));
+      }
+    }
+    requestAnimationFrame(animate);
+  });
+
+  drawWheel();
+  checkTodaySpin();
+})();
+</script>
+
   <section id="view-cart" class="view">
     <div class="box">
       <h3 style="margin-top:0">🛒 Корзина</h3>
