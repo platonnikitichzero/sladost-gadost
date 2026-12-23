@@ -4,172 +4,267 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Сладость или Гадость</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="[https://telegram.org/js/telegram-web-app.js](https://telegram.org/js/telegram-web-app.js)"></script>
   <style>
-   :root {
-  --card-radius: 18px;
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ok: #2ecc71;
-  --low: #ffb703;
-  --out: #7a7d94;
-}
+    :root {
+      --bg: #0f0e17;
+      --surface: #181626;
+      --text: #fffffe;
+      --muted: #a7a9be;
+      --card-radius: 18px;
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ok: #2ecc71;
+      --low: #ffb703;
+      --out: #7a7d94;
+    }
 
-.product-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-radius: var(--card-radius);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.22s var(--ease-spring), border-color 0.2s ease;
-}
+    * { box-sizing: border-box; }
 
-.product-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.18);
-}
+    body {
+      margin: 0;
+      padding: 14px 14px 86px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
 
-.product-media {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  border-radius: 14px;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 35%, rgba(255, 183, 3, 0.18), rgba(20, 18, 32, 0.9));
-}
+    header {
+      margin-bottom: 14px;
+    }
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
-.product-emoji {
-  font-size: 46px;
-  line-height: 1;
-  transition: transform 0.25s var(--ease-spring);
-}
+    .view { display: none; }
+    .view.active { display: block; }
 
-.product-card:hover .product-emoji {
-  transform: scale(1.1) rotate(-3deg);
-}
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
 
-.product-title {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
-}
+    .product-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--card-radius);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s var(--ease-spring), border-color 0.2s ease;
+    }
 
-.product-meta {
-  font-size: 12px;
-  color: var(--muted, #a7a9be);
-  line-height: 1.25;
-  margin-top: 2px;
-}
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
 
-.product-bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-}
+    .product-media {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 183, 3, 0.18), rgba(20, 18, 32, 0.9));
+    }
 
-.product-price {
-  font-size: 15px;
-  font-weight: 700;
-}
+    .product-emoji {
+      font-size: 46px;
+      line-height: 1;
+      transition: transform 0.25s var(--ease-spring);
+    }
 
-.stock-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  margin-top: 3px;
-}
+    .product-card:hover .product-emoji {
+      transform: scale(1.1) rotate(-3deg);
+    }
 
-.stock-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok);
-}
+    .product-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
 
-.stock-line[data-stock="low"] .stock-dot { background: var(--low); }
-.stock-line[data-stock="out"] .stock-dot { background: var(--out); }
+    .product-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
 
-.btn-add-plus {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border: none;
-  border-radius: 50%;
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-  color: #fff;
-  background: linear-gradient(135deg, #ff5e7e, #ffb703);
-  transition: transform 0.2s var(--ease-spring), opacity 0.2s ease;
-}
+    .product-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+    }
 
-.btn-add-plus:hover { transform: scale(1.08); }
-.btn-add-plus:active { transform: scale(0.92); }
-.btn-add-plus:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
-    
- .chips-bar {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 4px 2px 10px;
-  margin-bottom: 10px;
-  scrollbar-width: none;
-}
-.chips-bar::-webkit-scrollbar { display: none; }
+    .product-price {
+      font-size: 15px;
+      font-weight: 700;
+    }
 
-.chip {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  color: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: transform 0.2s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
-}
+    .stock-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      margin-top: 3px;
+    }
 
-.chip:hover { transform: translateY(-1px); }
-.chip:active { transform: scale(0.95); }
-.chip.is-active {
-  background: linear-gradient(135deg, #ff5e7e, #ffb703);
-  border-color: transparent;
-  color: #fff;
-}
+    .stock-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
 
-.qty-box {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-}
+    .stock-line[data-stock="low"] .stock-dot { background: var(--low); }
+    .stock-line[data-stock="out"] .stock-dot { background: var(--out); }
 
-.qty-btn {
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  transition: transform 0.18s var(--ease-spring);
-}
-.qty-btn:active { transform: scale(0.88); }
-.qty-val { min-width: 18px; text-align: center; font-size: 13px; font-weight: 600; }
+    .btn-add-plus {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border: none;
+      border-radius: 50%;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #ff5e7e, #ffb703);
+      transition: transform 0.2s var(--ease-spring), opacity 0.2s ease;
+    }
+
+    .btn-add-plus:hover { transform: scale(1.08); }
+    .btn-add-plus:active { transform: scale(0.92); }
+    .btn-add-plus:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .chips-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .chips-bar::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .chip:hover { transform: translateY(-1px); }
+    .chip:active { transform: scale(0.95); }
+    .chip.is-active {
+      background: linear-gradient(135deg, #ff5e7e, #ffb703);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-spring);
+    }
+    .qty-btn:active { transform: scale(0.88); }
+    .qty-val { min-width: 18px; text-align: center; font-size: 13px; font-weight: 600; }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--card-radius);
+      padding: 16px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ff5e7e, #ffb703);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(15, 14, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav button {
+      padding: 10px 6px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -179,145 +274,140 @@
   </header>
 
   <section id="view-shop" class="view active">
-    <div class="cats" id="cats"></div>
-    <section id="view-shop" class="view active">
-    <div class="cats" id="cats"></div>
     <div class="chips-bar" id="chipsBar" role="tablist" aria-label="Категории и подборки"></div>
-    <div class="grid" id="grid"></div>
-</section>
     <div class="grid" id="grid"></div>
   </section>
 
   <section id="view-games" class="view">
-   <div class="box" style="text-align:center;">
-    <h3 style="margin-top:0;">🎡 Колесо фортуны</h3>
-    <p style="color:var(--muted);font-size:14px;margin:0 0 14px;">
-      1 попытка в сутки — забери бонус к заказу
-    </p>
+    <div class="box" style="text-align:center;">
+      <h3 style="margin-top:0;">🎡 Колесо фортуны</h3>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 14px;">
+        1 попытка в сутки — забери бонус к заказу
+      </p>
 
-    <div style="position:relative;width:280px;height:280px;margin:0 auto;">
-      <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid #ffb703;z-index:2;"></div>
-      <canvas id="wheelCanvas" width="280" height="280"></canvas>
+      <div style="position:relative;width:280px;height:280px;margin:0 auto;">
+        <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid #ffb703;z-index:2;"></div>
+        <canvas id="wheelCanvas" width="280" height="280"></canvas>
+      </div>
+
+      <button id="spinBtn" style="margin-top:18px;padding:12px 28px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff5e7e,#ffb703);color:#fff;font-weight:700;font-size:15px;cursor:pointer;">
+        Крутить колесо
+      </button>
+
+      <div id="wheelResult" style="margin-top:14px;font-size:14px;font-weight:600;min-height:22px;color:#ffb703;"></div>
     </div>
-
-    <button id="spinBtn" style="margin-top:18px;padding:12px 28px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff5e7e,#ffb703);color:#fff;font-weight:700;font-size:15px;cursor:pointer;">
-      Крутить колесо
-    </button>
-
-    <div id="wheelResult" style="margin-top:14px;font-size:14px;font-weight:600;min-height:22px;color:#ffb703;"></div>
-  </div>
   </section>
 
   <script>
-(function () {
-  const canvas = document.getElementById('wheelCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const spinBtn = document.getElementById('spinBtn');
-  const resultEl = document.getElementById('wheelResult');
+    (function () {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const spinBtn = document.getElementById('spinBtn');
+      const resultEl = document.getElementById('wheelResult');
 
-  const SECTORS = [
-    { label: 'Скидка 5%',    color: '#ff5e7e', text: 'Скидка 5% на весь заказ' },
-    { label: 'Стикер',       color: '#252136', text: 'Бесплатный стикер к заказу' },
-    { label: 'Скидка 10%',   color: '#ffb703', text: 'Скидка 10% от 2 банок' },
-    { label: 'Гадость 🍋',   color: '#1b1929', text: 'Выпала кислая гадость! Попробуй завтра' },
-    { label: 'Бонус 50 ₽',   color: '#6c5ce7', text: 'Скидка 50 ₽ на лимитку' },
-    { label: 'Почти!',       color: '#2d2942', text: 'Без приза в этот раз — заходи завтра' }
-  ];
+      const SECTORS = [
+        { label: 'Скидка 5%',  color: '#ff5e7e', text: 'Скидка 5% на весь заказ' },
+        { label: 'Стикер',     color: '#252136', text: 'Бесплатный стикер к заказу' },
+        { label: 'Скидка 10%', color: '#ffb703', text: 'Скидка 10% от 2 банок' },
+        { label: 'Гадость 🍋', color: '#1b1929', text: 'Выпала кислая гадость! Попробуй завтра' },
+        { label: 'Бонус 50 ₽', color: '#6c5ce7', text: 'Скидка 50 ₽ на лимитку' },
+        { label: 'Почти!',     color: '#2d2942', text: 'Без приза в этот раз — заходи завтра' }
+      ];
 
-  const STORAGE_KEY = 'lucky_wheel_last_spin';
-  const arc = (2 * Math.PI) / SECTORS.length;
-  let currentAngle = 0;
-  let isSpinning = false;
+      const STORAGE_KEY = 'lucky_wheel_last_spin';
+      const arc = (2 * Math.PI) / SECTORS.length;
+      let currentAngle = 0;
+      let isSpinning = false;
 
-  function drawWheel(angle = 0) {
-    const r = canvas.width / 2;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+      function drawWheel(angle = 0) {
+        const r = canvas.width / 2;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    SECTORS.forEach((s, i) => {
-      const start = angle + i * arc;
-      const end = start + arc;
+        SECTORS.forEach((s, i) => {
+          const start = angle + i * arc;
+          const end = start + arc;
 
-      ctx.beginPath();
-      ctx.moveTo(r, r);
-      ctx.arc(r, r, r - 4, start, end);
-      ctx.closePath();
-      ctx.fillStyle = s.color;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(r, r);
+          ctx.arc(r, r, r - 4, start, end);
+          ctx.closePath();
+          ctx.fillStyle = s.color;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
 
-      ctx.save();
-      ctx.translate(r, r);
-      ctx.rotate(start + arc / 2);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(s.label, r - 18, 5);
-      ctx.restore();
-    });
-  }
+          ctx.save();
+          ctx.translate(r, r);
+          ctx.rotate(start + arc / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(s.label, r - 18, 5);
+          ctx.restore();
+        });
+      }
 
-  function checkTodaySpin() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return false;
-    try {
-      const data = JSON.parse(saved);
-      const today = new Date().toISOString().slice(0, 10);
-      if (data.date === today) {
+      function checkTodaySpin() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return false;
+        try {
+          const data = JSON.parse(saved);
+          const today = new Date().toISOString().slice(0, 10);
+          if (data.date === today) {
+            spinBtn.disabled = true;
+            spinBtn.style.opacity = '0.5';
+            spinBtn.textContent = 'Уже крутили сегодня';
+            resultEl.textContent = `Твой результат: ${data.prize}`;
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      spinBtn.addEventListener('click', () => {
+        if (isSpinning || checkTodaySpin()) return;
+        isSpinning = true;
         spinBtn.disabled = true;
-        spinBtn.style.opacity = '0.5';
-        spinBtn.textContent = 'Уже крутили сегодня';
-        resultEl.textContent = `Твой результат: ${data.prize}`;
-        return true;
-      }
-    } catch (e) {}
-    return false;
-  }
+        resultEl.textContent = '';
 
-  spinBtn.addEventListener('click', () => {
-    if (isSpinning || checkTodaySpin()) return;
-    isSpinning = true;
-    spinBtn.disabled = true;
-    resultEl.textContent = '';
+        const winIndex = Math.floor(Math.random() * SECTORS.length);
+        const targetSectorCenter = winIndex * arc + arc / 2;
+        const targetAngle = -Math.PI / 2 - targetSectorCenter + 2 * Math.PI * 5;
+        const startAngle = currentAngle % (2 * Math.PI);
+        const totalDelta = targetAngle - startAngle;
+        const duration = 4000;
+        const startTime = performance.now();
 
-    const winIndex = Math.floor(Math.random() * SECTORS.length);
-    const targetSectorCenter = winIndex * arc + arc / 2;
-    const targetAngle = -Math.PI / 2 - targetSectorCenter + 2 * Math.PI * 5;
-    const startAngle = currentAngle % (2 * Math.PI);
-    const totalDelta = targetAngle - startAngle;
-    const duration = 4000;
-    const startTime = performance.now();
+        function animate(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          currentAngle = startAngle + totalDelta * eased;
+          drawWheel(currentAngle);
 
-    function animate(now) {
-      const elapsed = now - startTime;
-      const t = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      currentAngle = startAngle + totalDelta * eased;
-      drawWheel(currentAngle);
-
-      if (t < 1) {
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            isSpinning = false;
+            const prize = SECTORS[winIndex].text;
+            resultEl.textContent = `🎉 ${prize}`;
+            spinBtn.textContent = 'Уже крутили сегодня';
+            spinBtn.style.opacity = '0.5';
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              date: new Date().toISOString().slice(0, 10),
+              prize
+            }));
+          }
+        }
         requestAnimationFrame(animate);
-      } else {
-        isSpinning = false;
-        const prize = SECTORS[winIndex].text;
-        resultEl.textContent = `🎉 ${prize}`;
-        spinBtn.textContent = 'Уже крутили сегодня';
-        spinBtn.style.opacity = '0.5';
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          date: new Date().toISOString().slice(0, 10),
-          prize
-        }));
-      }
-    }
-    requestAnimationFrame(animate);
-  });
+      });
 
-  drawWheel();
-  checkTodaySpin();
-})();
-</script>
+      drawWheel();
+      checkTodaySpin();
+    })();
+  </script>
 
   <section id="view-cart" class="view">
     <div class="box">
@@ -338,139 +428,137 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-   const PRODUCTS = [
-  // Базовая линейка — 250 ₽
-  { id: 1, cat: 'Базовая', emoji: '⚡', name: 'Monster Energy Original', desc: '440 мл, классика', price: 250, stock: 'in_stock' },
-  { id: 2, cat: 'Базовая', emoji: '🤍', name: 'Monster Energy Ultra White', desc: '500 мл, без сахара', price: 250, stock: 'in_stock' },
-  { id: 3, cat: 'Базовая', emoji: '🌺', name: 'Monster Energy Pipeline Punch', desc: '500 мл, тропический микс', price: 250, stock: 'in_stock' },
-  { id: 4, cat: 'Базовая', emoji: '🌴', name: 'Monster Energy Ultra Paradise', desc: '500 мл, лайм и киви', price: 250, stock: 'in_stock' },
-  { id: 5, cat: 'Базовая', emoji: '🥭', name: 'Monster Energy Mango Loco', desc: '500 мл, манго', price: 250, stock: 'in_stock' },
-  { id: 6, cat: 'Базовая', emoji: '🖤', name: 'Monster Energy Zero Sugar', desc: '500 мл, без сахара', price: 250, stock: 'in_stock' },
+    const CART_STORAGE_KEY = 'lucky_treat_cart_v1';
 
-  // Средний сегмент — 350 ₽
-  { id: 7, cat: 'Средний сегмент', emoji: '🍓', name: 'Monster Energy Ultra Strawberry Dreams', desc: '500 мл, клубника, Европа', price: 350, stock: 'in_stock' },
-  { id: 8, cat: 'Средний сегмент', emoji: '🍏', name: 'Monster Energy Bad Apple', desc: '500 мл, яблоко, Европа', price: 350, stock: 'in_stock' },
-  { id: 9, cat: 'Средний сегмент', emoji: '🦋', name: 'Monster Energy Juiced Monarch', desc: '500 мл, персик-нектарин', price: 350, stock: 'in_stock' },
-  { id: 10, cat: 'Средний сегмент', emoji: '🍹', name: 'Monster Energy Rio Punch', desc: '500 мл, фруктовый пунш', price: 350, stock: 'in_stock' },
-  { id: 11, cat: 'Средний сегмент', emoji: '🍋', name: 'Monster Energy Aussie Lemonade', desc: '500 мл, лимонад', price: 350, stock: 'in_stock' },
-  { id: 12, cat: 'Средний сегмент', emoji: '🚀', name: 'Monster Energy Nitro Super Dry', desc: '500 мл, цитрус Nitro', price: 350, stock: 'in_stock' },
-  { id: 13, cat: 'Средний сегмент', emoji: '🍑', name: 'Monster Energy Nitro Cosmic Peach', desc: '500 мл, персик Nitro', price: 350, stock: 'in_stock' },
-  { id: 14, cat: 'Средний сегмент', emoji: '🧡', name: 'Monster Energy Juiced Khaotic', desc: '500 мл, микс соков', price: 350, stock: 'in_stock' },
+    const PRODUCTS = [
+      // Базовая линейка — 250 ₽
+      { id: 1, cat: 'Базовая', emoji: '⚡', name: 'Monster Energy Original', desc: '440 мл, классика', price: 250, stock: 'in_stock' },
+      { id: 2, cat: 'Базовая', emoji: '🤍', name: 'Monster Energy Ultra White', desc: '500 мл, без сахара', price: 250, stock: 'in_stock' },
+      { id: 3, cat: 'Базовая', emoji: '🤢', name: 'Monster Energy Pipeline Punch', desc: '500 мл, тропический микс', price: 250, stock: 'in_stock' },
+      { id: 4, cat: 'Базовая', emoji: '🌴', name: 'Monster Energy Ultra Paradise', desc: '500 мл, лайм и киви', price: 250, stock: 'in_stock' },
+      { id: 5, cat: 'Базовая', emoji: '🥭', name: 'Monster Energy Mango Loco', desc: '500 мл, манго', price: 250, stock: 'in_stock' },
+      { id: 6, cat: 'Базовая', emoji: '🖤', name: 'Monster Energy Zero Sugar', desc: '500 мл, без сахара', price: 250, stock: 'in_stock' },
 
-  // Премиум / Лимитки — 450–500 ₽
-  { id: 15, cat: 'Лимитки', emoji: '🏎️', name: 'Monster Energy Lando Norris Zero Sugar', desc: '500 мл, лимитка, без сахара', price: 450, stock: 'in_stock' },
-  { id: 16, cat: 'Лимитки', emoji: '🍇', name: 'Monster Energy Viking Berry', desc: '500 мл, ягодная лимитка', price: 450, stock: 'in_stock' },
-  { id: 17, cat: 'Лимитки', emoji: '🔵', name: 'Monster Energy Nitro Blue Flash', desc: '500 мл, редкий Nitro', price: 500, stock: 'in_stock' }
-];
+      // Средний сегмент — 350 ₽
+      { id: 7, cat: 'Средний сегмент', emoji: '🍓', name: 'Monster Energy Ultra Strawberry Dreams', desc: '500 мл, клубника, Европа', price: 350, stock: 'in_stock' },
+      { id: 8, cat: 'Средний сегмент', emoji: '🍏', name: 'Monster Energy Bad Apple', desc: '500 мл, яблоко, Европа', price: 350, stock: 'in_stock' },
+      { id: 9, cat: 'Средний сегмент', emoji: '🦋', name: 'Monster Energy Juiced Monarch', desc: '500 мл, персик-нектарин', price: 350, stock: 'in_stock' },
+      { id: 10, cat: 'Средний сегмент', emoji: '🍹', name: 'Monster Energy Rio Punch', desc: '500 мл, фруктовый пунш', price: 350, stock: 'in_stock' },
+      { id: 11, cat: 'Средний сегмент', emoji: '🍋', name: 'Monster Energy Aussie Lemonade', desc: '500 мл, лимонад', price: 350, stock: 'in_stock' },
+      { id: 12, cat: 'Средний сегмент', emoji: '🚀', name: 'Monster Energy Nitro Super Dry', desc: '500 мл, цитрус Nitro', price: 350, stock: 'in_stock' },
+      { id: 13, cat: 'Средний сегмент', emoji: '🍑', name: 'Monster Energy Nitro Cosmic Peach', desc: '500 мл, персик Nitro', price: 350, stock: 'in_stock' },
+      { id: 14, cat: 'Средний сегмент', emoji: '🧡', name: 'Monster Energy Juiced Khaotic', desc: '500 мл, микс соков', price: 350, stock: 'in_stock' },
+
+      // Премиум / Лимитки — 450–500 ₽
+      { id: 15, cat: 'Лимитки', emoji: '🏎️', name: 'Monster Energy Lando Norris Zero Sugar', desc: '500 мл, лимитка, без сахара', price: 450, stock: 'in_stock' },
+      { id: 16, cat: 'Лимитки', emoji: '🍇', name: 'Monster Energy Viking Berry', desc: '500 мл, ягодная лимитка', price: 450, stock: 'in_stock' },
+      { id: 17, cat: 'Лимитки', emoji: '🔵', name: 'Monster Energy Nitro Blue Flash', desc: '500 мл, редкий Nitro', price: 500, stock: 'in_stock' }
+    ];
 
     const STOCK_LABEL = {
-  in_stock: 'В наличии',
-  low: 'Осталось мало',
-  out: 'Нет в наличии'
-};
+      in_stock: 'В наличии',
+      low: 'Осталось мало',
+      out: 'Нет в наличии'
+    };
 
-function renderCard(item) {
-  const stock = item.stock || 'in_stock';
-  const disabled = stock === 'out' ? 'disabled' : '';
-  return `
-    <article class="product-card" data-id="${item.id}">
-      <div class="product-media" data-open="${item.id}">
-        <span class="product-emoji">${item.emoji || '⚡'}</span>
-      </div>
-      <div>
-        <div class="product-title">${item.name}</div>
-        <div class="product-meta">${item.desc || item.cat || ''}</div>
-      </div>
-      <div class="product-bottom">
-        <div>
-          <div class="product-price">${item.price} ₽</div>
-          <div class="stock-line" data-stock="${stock}">
-            <span class="stock-dot"></span>
-            <span>${STOCK_LABEL[stock]}</span>
-          </div>
-        </div>
-        <button class="btn-add-plus" data-add="${item.id}" aria-label="Добавить ${item.name}" ${disabled}>+</button>
-      </div>
-    </article>
-  `;
-}
-    
-```[cite: 11]
+    const CHIPS = [
+      { id: 'all', label: '🔥 Все' },
+      { id: 'cat:Базовая', label: '⚡ Базовая 250₽' },
+      { id: 'cat:Средний сегмент', label: '🍓 Средний 350₽' },
+      { id: 'cat:Лимитки', label: '🏎️ Лимитки' },
+      { id: 'tag:sugarfree', label: '🤍 Без сахара' },
+      { id: 'tag:low', label: '⏳ Осталось мало' }
+    ];
 
-    PRODUCTS[2].emoji = '🤢';
+    let activeFilter = 'all';
+    const cart = loadCart();
 
-   const CATEGORIES = ['Все', 'Базовая (250 ₽)', 'Средний сегмент (350 ₽)', 'Лимитки (450–500 ₽)'];
-    let activeCat = 'Все';
-    const cart = {};
-
-    function renderCats() {
-      const el = document.getElementById('cats');
-      el.innerHTML = CATEGORIES.map(c =>
-        `<button class="cat ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
-      ).join('');
+    function loadCart() {
+      try {
+        return JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
     }
 
-    window.setCat = (c) => { activeCat = c; renderCats(); renderGrid(); };
+    function saveCart() {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      } catch (e) {}
+    }
 
-    window.addItem = (id) => {
-      cart[id] = (cart[id] || 0) + 1;
+    function matchFilter(p) {
+      if (activeFilter === 'all') return true;
+      if (activeFilter.startsWith('cat:')) return p.cat === activeFilter.slice(4);
+      if (activeFilter === 'tag:sugarfree') {
+        return /без сахара/i.test(p.desc || '') || /zero sugar|ultra white/i.test(p.name || '');
+      }
+      if (activeFilter === 'tag:low') return p.stock === 'low';
+      return true;
+    }
+
+    function renderChips() {
+      const bar = document.getElementById('chipsBar');
+      if (!bar) return;
+      bar.innerHTML = CHIPS.map(c => `
+        <button class="chip ${activeFilter === c.id ? 'is-active' : ''}" data-filter="${c.id}" type="button">
+          ${c.label}
+        </button>
+      `).join('');
+    }
+
+    function changeQty(id, delta) {
+      const item = PRODUCTS.find(p => p.id === id);
+      if (!item || item.stock === 'out') return;
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      saveCart();
       tg?.HapticFeedback?.impactOccurred('light');
       renderGrid();
       renderCart();
-    };
-
-    window.changeQty = (id, delta) => {
-      cart[id] = (cart[id] || 0) + delta;
-      if (cart[id] <= 0) delete cart[id];
-      renderGrid();
-      renderCart();
-    };
+    }
 
     function renderGrid() {
-      const list = activeCat === 'Все' ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCat);
-      document.getElementById('grid').innerHTML = list.map(p => {
-    const qty = cart[p.id] || 0;
-    const stock = p.stock || 'in_stock';
-    const disabled = stock === 'out' ? 'disabled' : '';
-    const actionHtml = qty === 0
-      ? `<button class="btn-add-plus" data-add="${p.id}" aria-label="Добавить ${p.name}" ${disabled}>+</button>`
-      : `<div class="qty-box">
-           <button class="qty-btn" data-dec="${p.id}" aria-label="Убрать ${p.name}">−</button>
-           <span class="qty-val">${qty}</span>
-           <button class="qty-btn" data-inc="${p.id}" aria-label="Добавить ещё ${p.name}" ${disabled}>+</button>
-         </div>`;
+      const list = PRODUCTS.filter(matchFilter);
+      const grid = document.getElementById('grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="box" style="grid-column:1/-1;text-align:center;color:var(--muted)">По этому фильтру пока пусто</div>';
+        return;
+      }
 
-    return `
-      <article class="product-card" data-id="${p.id}">
-        <div class="product-media" data-open="${p.id}">
-          <span class="product-emoji">${p.emoji || '⚡'}</span>
-        </div>
-        <div>
-          <div class="product-title">${p.name}</div>
-          <div class="product-meta">${p.desc || p.cat || ''}</div>
-        </div>
-        <div class="product-bottom">
-          <div>
-            <div class="product-price">${p.price} ₽</div>
-            <div class="stock-line" data-stock="${stock}">
-              <span class="stock-dot"></span>
-              <span>${STOCK_LABEL[stock]}</span>
+      grid.innerHTML = list.map(p => {
+        const qty = cart[p.id] || 0;
+        const stock = p.stock || 'in_stock';
+        const disabled = stock === 'out' ? 'disabled' : '';
+        const actionHtml = qty === 0
+          ? `<button class="btn-add-plus" data-add="${p.id}" type="button" aria-label="Добавить ${p.name}" ${disabled}>+</button>`
+          : `<div class="qty-box">
+               <button class="qty-btn" data-dec="${p.id}" type="button" aria-label="Убрать ${p.name}">−</button>
+               <span class="qty-val">${qty}</span>
+               <button class="qty-btn" data-inc="${p.id}" type="button" aria-label="Добавить ещё ${p.name}" ${disabled}>+</button>
+             </div>`;
+
+        return `
+          <article class="product-card" data-id="${p.id}">
+            <div class="product-media" data-open="${p.id}">
+              <span class="product-emoji">${p.emoji || '⚡'}</span>
             </div>
-          </div>
-          ${actionHtml}
-        </div>
-      </article>
-    `;
-  }).join('');
-                ? `<button class="btn" style="margin-top:6px" onclick="addItem(${p.id})">В корзину</button>`
-                : `<div class="qty-row" style="margin-top:6px">
-                     <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
-                     <span>${qty}</span>
-                     <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
-                   </div>`
-              }
+            <div>
+              <div class="product-title">${p.name}</div>
+              <div class="product-meta">${p.desc || p.cat || ''}</div>
             </div>
-          </div>
+            <div class="product-bottom">
+              <div>
+                <div class="product-price">${p.price} ₽</div>
+                <div class="stock-line" data-stock="${stock}">
+                  <span class="stock-dot"></span>
+                  <span>${STOCK_LABEL[stock]}</span>
+                </div>
+              </div>
+              ${actionHtml}
+            </div>
+          </article>
         `;
       }).join('');
     }
@@ -490,11 +578,31 @@ function renderCard(item) {
       let sum = 0;
       wrap.innerHTML = entries.map(([id, q]) => {
         const p = PRODUCTS.find(x => x.id === Number(id));
+        if (!p) return '';
         sum += p.price * q;
         return `<div class="cart-item"><span>${p.name} × ${q}</span><b>${p.price * q} ₽</b></div>`;
       }).join('');
       document.getElementById('cart-total').textContent = `Итого: ${sum} ₽`;
     }
+
+    document.getElementById('chipsBar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      renderChips();
+      renderGrid();
+    });
+
+    document.getElementById('grid')?.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('[data-add]');
+      if (addBtn) return changeQty(Number(addBtn.dataset.add), 1);
+
+      const incBtn = e.target.closest('[data-inc]');
+      if (incBtn) return changeQty(Number(incBtn.dataset.inc), 1);
+
+      const decBtn = e.target.closest('[data-dec]');
+      if (decBtn) return changeQty(Number(decBtn.dataset.dec), -1);
+    });
 
     document.querySelectorAll('.nav button').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -521,7 +629,7 @@ function renderCard(item) {
       }
     });
 
-    renderCats();
+    renderChips();
     renderGrid();
     renderCart();
   </script>
