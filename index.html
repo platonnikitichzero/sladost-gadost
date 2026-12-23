@@ -299,6 +299,39 @@
   { id: 16, cat: 'Лимитки', emoji: '🍇', name: 'Monster Energy Viking Berry', desc: '500 мл, ягодная лимитка', price: 450, stock: 'in_stock' },
   { id: 17, cat: 'Лимитки', emoji: '🔵', name: 'Monster Energy Nitro Blue Flash', desc: '500 мл, редкий Nitro', price: 500, stock: 'in_stock' }
 ];
+
+    const STOCK_LABEL = {
+  in_stock: 'В наличии',
+  low: 'Осталось мало',
+  out: 'Нет в наличии'
+};
+
+function renderCard(item) {
+  const stock = item.stock || 'in_stock';
+  const disabled = stock === 'out' ? 'disabled' : '';
+  return `
+    <article class="product-card" data-id="${item.id}">
+      <div class="product-media" data-open="${item.id}">
+        <span class="product-emoji">${item.emoji || '⚡'}</span>
+      </div>
+      <div>
+        <div class="product-title">${item.name}</div>
+        <div class="product-meta">${item.desc || item.cat || ''}</div>
+      </div>
+      <div class="product-bottom">
+        <div>
+          <div class="product-price">${item.price} ₽</div>
+          <div class="stock-line" data-stock="${stock}">
+            <span class="stock-dot"></span>
+            <span>${STOCK_LABEL[stock]}</span>
+          </div>
+        </div>
+        <button class="btn-add-plus" data-add="${item.id}" aria-label="Добавить ${item.name}" ${disabled}>+</button>
+      </div>
+    </article>
+  `;
+}
+    
 ```[cite: 11]
 
     PRODUCTS[2].emoji = '🤢';
