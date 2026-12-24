@@ -507,9 +507,9 @@
         const qty = cart[p.id] || 0;
         const stock = p.stock || 'in_stock';
         const disabled = stock === 'out' ? 'disabled' : '';
-        const actionHtml = qty === 0
-          ? `<button class="btn-add-plus" data-add="${p.id}" type="button" aria-label="Добавить ${p.name}" ${disabled}>+</button>`
-          : `<div class="qty-box">
+       const mediaHtml = p.img
+    ? `<img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove(); this.parentElement.insertAdjacentHTML('beforeend', '<span class=\\'product-emoji\\'>${p.emoji || '⚡'}</span>');" />`
+    : `<span class="product-emoji">${p.emoji || '⚡'}</span>`;
                <button class="qty-btn" data-dec="${p.id}" type="button" aria-label="Убрать ${p.name}">−</button>
                <span class="qty-val">${qty}</span>
                <button class="qty-btn" data-inc="${p.id}" type="button" aria-label="Добавить ещё ${p.name}" ${disabled}>+</button>
@@ -518,9 +518,9 @@
         return `
           <article class="product-card" data-id="${p.id}">
             <div class="product-media" data-open="${p.id}">
-              <span class="product-emoji">${p.emoji || '⚡'}</span>
-            </div>
-            <div>
+              <div class="product-media" data-open="${p.id}">
+        ${mediaHtml}
+      </div>
               <div class="product-title">${p.name}</div>
               <div class="product-meta">${p.desc || p.cat || ''}</div>
             </div>
