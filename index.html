@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Сладость или Гадость</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="[https://telegram.org/js/telegram-web-app.js](https://telegram.org/js/telegram-web-app.js)"></script>
   <style>
     :root {
       --bg: #0f0e17;
@@ -68,6 +68,13 @@
       display: grid;
       place-items: center;
       background: radial-gradient(circle at 50% 35%, rgba(255, 183, 3, 0.18), rgba(20, 18, 32, 0.9));
+    }
+
+    .product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .product-emoji {
@@ -235,12 +242,6 @@
       }
       .product-media { max-height: 112px; }
     }
-    .product-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
   </style>
 </head>
 <body>
@@ -407,10 +408,10 @@
     const CART_STORAGE_KEY = 'lucky_treat_cart_v1';
 
     const PRODUCTS = [
-     { id: 1, cat: 'Базовая', emoji: '⚡', img: 'Original.jpeg', name: 'Monster Energy Original', desc: '440 мл, классика', price: 250, stock: 'in_stock' },
-{ id: 2, cat: 'Базовая', emoji: '🤍', img: 'Ultra-White.jpeg', name: 'Monster Energy Ultra White', desc: '500 мл, без сахара', price: 250, stock: 'in_stock' },
-{ id: 3, cat: 'Базовая', emoji: '🤢', img: 'Pipeline-Punch.jpeg', name: 'Monster Energy Pipeline Punch', desc: '500 мл, тропический микс', price: 250, stock: 'in_stock' },
-```[cite: 6]
+      // Базовая линейка — 250 ₽
+      { id: 1, cat: 'Базовая', emoji: '⚡', img: 'Original.jpeg', name: 'Monster Energy Original', desc: '440 мл, классика', price: 250, stock: 'in_stock' },
+      { id: 2, cat: 'Базовая', emoji: '🤍', img: 'Ultra-White.jpeg', name: 'Monster Energy Ultra White', desc: '500 мл, без сахара', price: 250, stock: 'in_stock' },
+      { id: 3, cat: 'Базовая', emoji: '🤢', img: 'Pipeline-Punch.jpeg', name: 'Monster Energy Pipeline Punch', desc: '500 мл, тропический микс', price: 250, stock: 'in_stock' },
       { id: 4, cat: 'Базовая', emoji: '🌴', name: 'Monster Energy Ultra Paradise', desc: '500 мл, лайм и киви', price: 250, stock: 'in_stock' },
       { id: 5, cat: 'Базовая', emoji: '🥭', name: 'Monster Energy Mango Loco', desc: '500 мл, манго', price: 250, stock: 'in_stock' },
       { id: 6, cat: 'Базовая', emoji: '🖤', name: 'Monster Energy Zero Sugar', desc: '500 мл, без сахара', price: 250, stock: 'in_stock' },
@@ -507,9 +508,12 @@
         const qty = cart[p.id] || 0;
         const stock = p.stock || 'in_stock';
         const disabled = stock === 'out' ? 'disabled' : '';
-       const mediaHtml = p.img
-    ? `<img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove(); this.parentElement.insertAdjacentHTML('beforeend', '<span class=\\'product-emoji\\'>${p.emoji || '⚡'}</span>');" />`
-    : `<span class="product-emoji">${p.emoji || '⚡'}</span>`;
+        const mediaHtml = p.img
+          ? `<img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove(); this.parentElement.insertAdjacentHTML('beforeend', '<span class=\\'product-emoji\\'>${p.emoji || '⚡'}</span>');" />`
+          : `<span class="product-emoji">${p.emoji || '⚡'}</span>`;
+        const actionHtml = qty === 0
+          ? `<button class="btn-add-plus" data-add="${p.id}" type="button" aria-label="Добавить ${p.name}" ${disabled}>+</button>`
+          : `<div class="qty-box">
                <button class="qty-btn" data-dec="${p.id}" type="button" aria-label="Убрать ${p.name}">−</button>
                <span class="qty-val">${qty}</span>
                <button class="qty-btn" data-inc="${p.id}" type="button" aria-label="Добавить ещё ${p.name}" ${disabled}>+</button>
@@ -518,9 +522,9 @@
         return `
           <article class="product-card" data-id="${p.id}">
             <div class="product-media" data-open="${p.id}">
-              <div class="product-media" data-open="${p.id}">
-        ${mediaHtml}
-      </div>
+              ${mediaHtml}
+            </div>
+            <div>
               <div class="product-title">${p.name}</div>
               <div class="product-meta">${p.desc || p.cat || ''}</div>
             </div>
